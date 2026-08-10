@@ -1,10 +1,10 @@
 /*
- * Wearo static pages i18n (zh-Hans / en)
+ * Wearo static pages i18n (zh-Hans / en / ja / ko / es / fr)
  *
  * Language resolution order:
- *   1. ?lang= URL parameter (zh / zh-Hans / en)
+ *   1. ?lang= URL parameter (zh / en / ja / ko / es / fr)
  *   2. localStorage "wearo-lang" (persisted manual switch)
- *   3. navigator.language (zh* → zh, everything else → en)
+ *   3. navigator.language (zh / ja / ko / es / fr prefixes mapped, everything else to en)
  *
  * Usage in HTML:
  *   data-i18n="key"       → replaces textContent
@@ -15,160 +15,181 @@
 (function () {
     'use strict';
 
-    var I18N = {
-        'ui.lang_switch': { zh: 'English', en: '中文' },
+    var LANGS = ['zh', 'en', 'ja', 'ko', 'es', 'fr'];
 
+    var LANG_LABELS = {
+        zh: '中文', en: 'English', ja: '日本語', ko: '한국어', es: 'Español', fr: 'Français'
+    };
+
+    var LANG_ATTRS = {
+        zh: 'zh-Hans', en: 'en', ja: 'ja', ko: 'ko', es: 'es', fr: 'fr'
+    };
+
+    var I18N = {
         /* ---------- about.html ---------- */
-        'about.title': { zh: '关于 - Wearo', en: 'About - Wearo' },
-        'about.h1': { zh: '关于 Wearo', en: 'About Wearo' },
-        'about.version': { zh: '版本 1.0.0', en: 'Version 1.0.0' },
-        'about.what_h': { zh: 'Wearo 是什么？', en: 'What is Wearo?' },
-        'about.what_p': { zh: '<strong>Wearo</strong> 是一款个人衣橱管理应用，帮你整理衣物、规划穿搭、了解穿着习惯。所有数据都在你的设备上完成——简单、私密、无干扰。', en: '<strong>Wearo</strong> is a personal wardrobe management app that helps you organize your clothing, plan outfits, and understand your dressing habits. Everything happens on your device — simple, private, and distraction-free.' },
-        'about.features_h': { zh: '核心功能', en: 'Key Features' },
-        'about.f1': { zh: '<strong>衣橱管理</strong>——按分类、颜色、季节、品牌和自定义标签录入每件衣物，一键筛选。', en: '<strong>Wardrobe Organization</strong> — catalog every item with category, color, season, brand, and custom tags, then filter with a single tap.' },
-        'about.f2': { zh: '<strong>穿搭规划</strong>——把单品组合成穿搭，每天按当前季节给出推荐。', en: '<strong>Outfit Planning</strong> — combine items into outfits, and get a daily recommendation tailored to the current season.' },
-        'about.f3': { zh: '<strong>天气感知</strong>——可选择共享位置获取当地实时气温，让今日推荐贴合真实天气。', en: '<strong>Weather Awareness</strong> — optionally share your location to fetch local temperature, making today\'s recommendation match the real weather.' },
-        'about.f4': { zh: '<strong>穿着记录与洞察</strong>——记录每天穿什么，查看最常穿单品、分类均衡度、季节缺口等统计。', en: '<strong>Wear Tracking &amp; Insights</strong> — record what you wear, view statistics like most-worn items, category balance, and seasonal gaps.' },
-        'about.f5': { zh: '<strong>本地优先与备份</strong>——所有数据保存在你的设备上，可随时导出、导入备份。', en: '<strong>Local-First &amp; Backup</strong> — all data stays on your device; export and import backups whenever you like.' },
-        'about.f6': { zh: '<strong>双语支持</strong>——完整支持简体中文与英文，跟随系统语言自动切换。', en: '<strong>Bilingual</strong> — full support for English and Simplified Chinese, following your system language.' },
-        'about.philosophy_h': { zh: '我们的理念', en: 'Our Philosophy' },
-        'about.p1': { zh: '<strong>隐私优先：</strong>无账号、无数据收集、无广告——你的衣橱只属于你。', en: '<strong>Privacy first:</strong> no accounts, no data collection, no advertising — your wardrobe belongs to you alone.' },
-        'about.p2': { zh: '<strong>简单：</strong>专注核心功能、不堆砌，为日常使用而设计。', en: '<strong>Simplicity:</strong> focused tools without bloat, designed for everyday use.' },
-        'about.p3': { zh: '<strong>自主：</strong>数据保存在你的设备上，随时可以导出。', en: '<strong>Ownership:</strong> your data lives on your device and can be exported at any time.' },
-        'about.legal_h': { zh: '法律条款', en: 'Legal' },
-        'about.legal_p': { zh: '了解应用如何处理你的数据以及使用规则：', en: 'Learn more about how the App handles your data and the rules of use:' },
-        'about.privacy_link': { zh: '隐私政策', en: 'Privacy Policy' },
-        'about.terms_link': { zh: '服务条款', en: 'Terms of Service' },
-        'about.contact_h': { zh: '联系我们', en: 'Contact Us' },
-        'about.contact_p': { zh: '有问题、建议或反馈？欢迎随时联系：', en: 'Questions, suggestions, or feedback? We\'d love to hear from you:' },
-        'about.footer': { zh: '© 2026 Wearo. 保留所有权利。', en: '&copy; 2026 Wearo. All rights reserved.' },
+        'about.title': { zh: '关于 - Wearo', ja: '会社情報 - Wearo', ko: '소개 - Wearo', es: 'Acerca de - Wearo', fr: 'À propos - Wearo' },
+        'about.h1': { zh: '关于 Wearo', ja: 'Wearo について', ko: 'Wearo 소개', es: 'Acerca de Wearo', fr: 'À propos de Wearo' },
+        'about.version': { zh: '版本 1.0.0', ja: 'バージョン 1.0.0', ko: '버전 1.0.0', es: 'Versión 1.0.0', fr: 'Version 1.0.0' },
+        'about.what_h': { zh: 'Wearo 是什么？', ja: 'Wearo とは？', ko: 'Wearo란?', es: '¿Qué es Wearo?', fr: 'Qu\'est-ce que Wearo ?' },
+        'about.what_p': { zh: '<strong>Wearo</strong> 是一款个人衣橱管理应用，帮你整理衣物、规划穿搭、了解穿着习惯。所有数据都在你的设备上完成——简单、私密、无干扰。', ja: '<strong>Wearo</strong> はパーソナルなワードローブ管理アプリです。衣類の整理、コーディネートの計画、着用習慣の把握をお手伝いします。データはすべてお使いの端末の中で完結——シンプル、プライベート、邪魔なし。', ko: '<strong>Wearo</strong>는 개인 옷장 관리 앱입니다. 옷을 정리하고, 코디를 계획하고, 착용 습관을 파악하도록 도와줍니다. 모든 데이터는 사용자의 기기 안에서 처리됩니다 — 단순하고, 사적이며, 방해가 없습니다.', es: '<strong>Wearo</strong> es una aplicación de gestión de armario personal que te ayuda a organizar tu ropa, planificar looks y conocer tus hábitos de vestimenta. Todo ocurre en tu dispositivo: simple, privado y sin distracciones.', fr: '<strong>Wearo</strong> est une application de gestion de dressing personnel qui vous aide à organiser vos vêtements, planifier vos tenues et comprendre vos habitudes vestimentaires. Tout se passe sur votre appareil — simple, privé et sans distraction.' },
+        'about.features_h': { zh: '核心功能', ja: '主な機能', ko: '핵심 기능', es: 'Funciones clave', fr: 'Fonctionnalités clés' },
+        'about.f1': { zh: '<strong>衣橱管理</strong>——按分类、颜色、季节、品牌和自定义标签录入每件衣物，一键筛选。', ja: '<strong>ワードローブ管理</strong>——カテゴリ・色・シーズン・ブランド・カスタムタグで各衣類を登録し、ワンタップで絞り込み。', ko: '<strong>옷장 관리</strong> — 카테고리, 색상, 계절, 브랜드, 사용자 지정 태그로 옷을 등록하고 한 번의 탭으로 필터링하세요.', es: '<strong>Gestión del armario</strong>: registra cada prenda por categoría, color, estación, marca y etiquetas personalizadas, y filtra con un solo toque.', fr: '<strong>Gestion du dressing</strong> — référencez chaque vêtement par catégorie, couleur, saison, marque et tags personnalisés, puis filtrez en un geste.' },
+        'about.f2': { zh: '<strong>穿搭规划</strong>——把单品组合成穿搭，每天按当前季节给出推荐。', ja: '<strong>コーデ計画</strong>——アイテムを組み合わせてコーデを作成。毎日現在のシーズンに合ったコーデを提案。', ko: '<strong>코디 계획</strong> — 옷을 조합해 코디를 만들고, 매일 현재 계절에 맞는 코디를 추천받으세요.', es: '<strong>Planificación de looks</strong>: combina prendas en looks y recibe una recomendación diaria según la estación actual.', fr: '<strong>Planification de tenues</strong> — assemblez des articles en tenues et recevez chaque jour une recommandation adaptée à la saison.' },
+        'about.f3': { zh: '<strong>天气感知</strong>——可选择共享位置获取当地实时气温，让今日推荐贴合真实天气。', ja: '<strong>天気連動</strong>——任意で位置情報を共有して現地のリアルタイム気温を取得し、今日のおすすめを実際の天気に合わせます。', ko: '<strong>날씨 인식</strong> — 선택적으로 위치를 공유해 현재 기온을 받아 오늘의 추천을 실제 날씨에 맞출 수 있습니다.', es: '<strong>Consciencia del tiempo</strong>: comparte tu ubicación de forma opcional para obtener la temperatura local y que la recomendación de hoy se ajuste al tiempo real.', fr: '<strong>Sensibilité météo</strong> — partagez éventuellement votre position pour obtenir la température locale et adapter la recommandation du jour à la météo réelle.' },
+        'about.f4': { zh: '<strong>穿着记录与洞察</strong>——记录每天穿什么，查看最常穿单品、分类均衡度、季节缺口等统计。', ja: '<strong>着用記録とインサイト</strong>——毎日の着用を記録し、よく着るアイテム・カテゴリバランス・シーズンの過不足などの統計を確認。', ko: '<strong>착용 기록과 인사이트</strong> — 매일 무엇을 입었는지 기록하고, 자주 입는 옷, 카테고리 균형, 계절 공백 등 통계를 확인하세요.', es: '<strong>Registro e insights de uso</strong>: registra lo que llevas cada día y consulta estadísticas como prendas más usadas, equilibrio por categoría y huecos estacionales.', fr: '<strong>Suivi et analyses de port</strong> — notez ce que vous portez chaque jour et consultez des statistiques comme les articles les plus portés, l\'équilibre par catégorie et les manques saisonniers.' },
+        'about.f5': { zh: '<strong>本地优先与备份</strong>——所有数据保存在你的设备上，可随时导出、导入备份。', ja: '<strong>ローカルファーストとバックアップ</strong>——データはすべて端末に保存。いつでもバックアップをエクスポート・インポート可能。', ko: '<strong>로컬 우선과 백업</strong> — 모든 데이터는 기기에 저장되며 언제든 백업을 내보내고 가져올 수 있습니다.', es: '<strong>Prioridad local y copias de seguridad</strong>: todos los datos permanecen en tu dispositivo y puedes exportar e importar copias cuando quieras.', fr: '<strong>Priorité au local et sauvegardes</strong> — toutes les données restent sur votre appareil ; exportez et importez des sauvegardes à tout moment.' },
+        'about.f6': { zh: '<strong>多语言支持</strong>——完整支持简体中文、英文、日文、韩文、西班牙文与法文，跟随系统语言自动切换。', ja: '<strong>多言語対応</strong>——簡体字中国語・英語・日本語・韓国語・スペイン語・フランス語に完全対応し、システム言語に合わせて自動で切り替わります。', ko: '<strong>다국어 지원</strong> — 중국어(간체), 영어, 일본어, 한국어, 스페인어, 프랑스어를 완전히 지원하며 시스템 언어에 따라 자동으로 전환됩니다.', es: '<strong>Multilingüe</strong>: soporte completo de chino simplificado, inglés, japonés, coreano, español y francés, con cambio automático según el idioma del sistema.', fr: '<strong>Multilingue</strong> — prise en charge complète du chinois simplifié, de l\'anglais, du japonais, du coréen, de l\'espagnol et du français, avec bascule automatique selon la langue du système.' },
+        'about.philosophy_h': { zh: '我们的理念', ja: '私たちの理念', ko: '우리의 철학', es: 'Nuestra filosofía', fr: 'Notre philosophie' },
+        'about.p1': { zh: '<strong>隐私优先：</strong>无账号、无数据收集、无广告——你的衣橱只属于你。', ja: '<strong>プライバシー第一：</strong>アカウント不要、データ収集なし、広告なし——あなたのワードローブはあなただけのもの。', ko: '<strong>개인정보 우선:</strong> 계정 없음, 데이터 수집 없음, 광고 없음 — 당신의 옷장은 오직 당신의 것입니다.', es: '<strong>Privacidad primero:</strong> sin cuentas, sin recopilación de datos, sin anuncios: tu armario es solo tuyo.', fr: '<strong>La confidentialité d\'abord :</strong> pas de comptes, pas de collecte de données, pas de publicité — votre dressing n\'appartient qu\'à vous.' },
+        'about.p2': { zh: '<strong>简单：</strong>专注核心功能、不堆砌，为日常使用而设计。', ja: '<strong>シンプル：</strong>コア機能に集中し、詰め込みすぎない。毎日の使いやすさのための設計。', ko: '<strong>단순함:</strong> 핵심 기능에 집중하고 군더더기 없이, 일상적인 사용을 위해 설계되었습니다.', es: '<strong>Simplicidad:</strong> herramientas centradas sin recargas, diseñadas para el uso diario.', fr: '<strong>Simplicité :</strong> des outils essentiels sans superflu, pensés pour un usage quotidien.' },
+        'about.p3': { zh: '<strong>自主：</strong>数据保存在你的设备上，随时可以导出。', ja: '<strong>自分の手に：</strong>データはあなたの端末に保存され、いつでもエクスポートできます。', ko: '<strong>자기 결정권:</strong> 데이터는 기기에 저장되며 언제든 내보낼 수 있습니다.', es: '<strong>Propiedad:</strong> tus datos viven en tu dispositivo y pueden exportarse en cualquier momento.', fr: '<strong>Maîtrise :</strong> vos données restent sur votre appareil et peuvent être exportées à tout moment.' },
+        'about.legal_h': { zh: '法律条款', ja: '法的事項', ko: '법적 고지', es: 'Legal', fr: 'Mentions légales' },
+        'about.legal_p': { zh: '了解应用如何处理你的数据以及使用规则：', ja: 'アプリがデータをどのように扱うかと利用ルールをご確認ください：', ko: '앱이 데이터를 어떻게 처리하는지와 이용 규칙을 확인하세요:', es: 'Más información sobre cómo la App gestiona tus datos y las normas de uso:', fr: 'Découvrez comment l\'application traite vos données et les règles d\'utilisation :' },
+        'about.privacy_link': { zh: '隐私政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', es: 'Política de privacidad', fr: 'Politique de confidentialité' },
+        'about.terms_link': { zh: '服务条款', ja: '利用規約', ko: '이용약관', es: 'Términos del servicio', fr: 'Conditions d\'utilisation' },
+        'about.contact_h': { zh: '联系我们', ja: 'お問い合わせ', ko: '문의하기', es: 'Contacto', fr: 'Nous contacter' },
+        'about.contact_p': { zh: '有问题、建议或反馈？欢迎随时联系：', ja: 'ご質問・ご提案・フィードバックはお気軽にどうぞ：', ko: '질문, 제안 또는 의견이 있으시면 언제든 연락해 주세요:', es: '¿Preguntas, sugerencias o comentarios? Escríbenos cuando quieras:', fr: 'Des questions, suggestions ou retours ? N\'hésitez pas à nous écrire :' },
+        'about.footer': { zh: '© 2026 Wearo. 保留所有权利。', ja: '&copy; 2026 Wearo. All rights reserved.', ko: '&copy; 2026 Wearo. All rights reserved.', es: '&copy; 2026 Wearo. Todos los derechos reservados.', fr: '&copy; 2026 Wearo. Tous droits réservés.' },
 
         /* ---------- privacy-policy.html ---------- */
-        'privacy.title': { zh: '隐私政策 - Wearo', en: 'Privacy Policy - Wearo' },
-        'privacy.h1': { zh: '隐私政策', en: 'Privacy Policy' },
-        'privacy.updated': { zh: '最后更新：2026 年 8 月 10 日', en: 'Last Updated: August 10, 2026' },
-        'privacy.intro_h': { zh: '引言', en: 'Introduction' },
-        'privacy.intro_p1': { zh: '欢迎使用 <strong>Wearo</strong>（下称"本应用"），一款个人衣橱管理应用。我们尊重你的隐私并致力于保护你的个人数据。本隐私政策说明本应用如何处理信息、信息如何使用，以及你拥有的选择。', en: 'Welcome to <strong>Wearo</strong> (the "App"), a personal wardrobe management application. We respect your privacy and are committed to protecting your personal data. This Privacy Policy explains what information the App handles, how it is used, and the choices you have.' },
-        'privacy.intro_p2': { zh: '使用本应用即表示你同意本政策所述的做法。', en: 'By using the App, you agree to the practices described in this policy.' },
-        'privacy.s1_h': { zh: '1. 我们收集的信息', en: '1. Information We Collect' },
-        'privacy.s1_p': { zh: '<strong>本应用不会收集、传输或共享你的个人信息。</strong>你在应用中创建的所有衣橱数据——包括衣物、搭配、穿着记录、收藏和统计——<strong>仅保存在你的设备本地</strong>。我们无法访问这些数据，它们也不会被上传到任何服务器。', en: '<strong>The App does not collect, transmit, or share your personal information.</strong> All wardrobe data you create in the App — including clothing items, outfits, wear records, favorites, and statistics — is stored <strong>locally on your device only</strong>. We have no access to this data and it is never uploaded to any server.' },
-        'privacy.s2_h': { zh: '2. 位置信息', en: '2. Location Information' },
-        'privacy.s2_p': { zh: '本应用可能请求访问你的设备位置，<strong>仅用于获取当地天气</strong>，以改进今日穿搭推荐。请注意：', en: 'The App may request access to your device\'s location <strong>solely to fetch local weather conditions</strong>, which are used to improve today\'s outfit recommendation. Please note:' },
-        'privacy.s2_l1': { zh: '位置权限是可选的。你可以在设备设置中拒绝，应用将继续按季节给出推荐。', en: 'Location permission is optional. You can deny it in your device settings, and the App will continue to work with season-based recommendations instead.' },
-        'privacy.s2_l2': { zh: '你的位置仅用于查询当前气温，不会被存储、记录或与你的身份关联。', en: 'Your location is used only to query current temperature and is not stored, logged, or linked to your identity.' },
-        'privacy.s3_h': { zh: '3. 第三方服务', en: '3. Third-Party Services' },
-        'privacy.s3_p1': { zh: '本应用与以下第三方服务通信：', en: 'The App communicates with the following third-party service:' },
-        'privacy.s3_l1': { zh: '<strong>Open-Meteo</strong>——用于获取你所在位置附近的实时气温。仅发送天气查询所需的坐标；不会共享任何个人账号数据、衣橱数据或标识符。详见 Open-Meteo 隐私条款：', en: '<strong>Open-Meteo</strong> — used to retrieve current weather temperature for your approximate location. Only the coordinates required for the weather query are sent; no personal account data, wardrobe data, or identifiers are shared. For details, see the Open-Meteo privacy policy at ' },
-        'privacy.s3_p2': { zh: '本应用不包含任何广告 SDK，也不展示任何第三方广告。', en: 'The App contains no advertising SDKs and displays no third-party advertisements.' },
-        'privacy.s4_h': { zh: '4. 数据存储与安全', en: '4. Data Storage &amp; Security' },
-        'privacy.s4_p': { zh: '你的衣橱数据保存在设备的本地存储中，位于操作系统保护的沙盒区域。内置的备份功能会将数据导出为文件，由<strong>你</strong>自行选择保存或分享——我们永远不会收到这些文件。如果你删除本应用，所有本地数据将一并删除。', en: 'Your wardrobe data is saved in the App\'s local storage on your device, within the sandbox area protected by the operating system. The built-in backup feature exports data to a file that <strong>you</strong> choose to save or share — we never receive these files. If you delete the App, all locally stored data is removed with it.' },
-        'privacy.s5_h': { zh: '5. 你的权利', en: '5. Your Rights' },
-        'privacy.s5_p': { zh: '由于所有数据都在你的设备上，你拥有完全控制权：', en: 'Because all data resides on your device, you are in full control:' },
-        'privacy.s5_l1': { zh: '<strong>访问与导出：</strong>随时使用备份功能导出你的数据。', en: '<strong>Access &amp; Export:</strong> use the backup feature to export your data at any time.' },
-        'privacy.s5_l2': { zh: '<strong>修改：</strong>在应用内直接编辑或删除任何衣物或搭配。', en: '<strong>Modification:</strong> edit or delete any clothing item or outfit directly in the App.' },
-        'privacy.s5_l3': { zh: '<strong>删除：</strong>卸载应用即永久删除所有相关数据。', en: '<strong>Erasure:</strong> uninstalling the App permanently deletes all associated data.' },
-        'privacy.s5_l4': { zh: '<strong>权限：</strong>随时通过设备设置撤销位置访问权限。', en: '<strong>Permissions:</strong> revoke location access at any time via your device settings.' },
-        'privacy.s6_h': { zh: '6. 儿童隐私', en: '6. Children\'s Privacy' },
-        'privacy.s6_p': { zh: '本应用不会有意收集任何人（包括 13 岁以下儿童）的个人信息。由于不收集任何数据，本应用适合所有年龄段用户使用。', en: 'The App does not knowingly collect any personal information from anyone, including children under the age of 13. Since no data is collected, the App is safe for general audiences.' },
-        'privacy.s7_h': { zh: '7. 政策变更', en: '7. Changes to This Policy' },
-        'privacy.s7_p': { zh: '我们可能不定期更新本隐私政策。任何变更都会发布在本页并更新"最后更新"日期。重大变更也会在本应用的版本发布信息中注明。', en: 'We may update this Privacy Policy from time to time. Any changes will be posted on this page with an updated "Last Updated" date. Significant changes will also be noted in the App\'s release information.' },
-        'privacy.s8_h': { zh: '8. 联系我们', en: '8. Contact Us' },
-        'privacy.s8_p': { zh: '如果你对本隐私政策有任何疑问或顾虑，请联系我们：', en: 'If you have any questions or concerns about this Privacy Policy, please contact us at:' },
-        'privacy.footer': { zh: '© 2026 Wearo. 保留所有权利。', en: '&copy; 2026 Wearo. All rights reserved.' },
+        'privacy.title': { zh: '隐私政策 - Wearo', ja: 'プライバシーポリシー - Wearo', ko: '개인정보 처리방침 - Wearo', es: 'Política de privacidad - Wearo', fr: 'Politique de confidentialité - Wearo' },
+        'privacy.h1': { zh: '隐私政策', ja: 'プライバシーポリシー', ko: '개인정보 처리방침', es: 'Política de privacidad', fr: 'Politique de confidentialité' },
+        'privacy.updated': { zh: '最后更新：2026 年 8 月 10 日', ja: '最終更新日：2026年8月10日', ko: '최종 업데이트: 2026년 8월 10일', es: 'Última actualización: 10 de agosto de 2026', fr: 'Dernière mise à jour : 10 août 2026' },
+        'privacy.intro_h': { zh: '引言', ja: 'はじめに', ko: '서론', es: 'Introducción', fr: 'Introduction' },
+        'privacy.intro_p1': { zh: '欢迎使用 <strong>Wearo</strong>（下称"本应用"），一款个人衣橱管理应用。我们尊重你的隐私并致力于保护你的个人数据。本隐私政策说明本应用如何处理信息、信息如何使用，以及你拥有的选择。', ja: 'パーソナルなワードローブ管理アプリ <strong>Wearo</strong>（以下「本アプリ」）へようこそ。私たちはあなたのプライバシーを尊重し、個人データの保護に努めています。本プライバシーポリシーでは、本アプリが情報をどのように扱い、どのように使用するか、そしてあなたにどのような選択肢があるかを説明します。', ko: '개인 옷장 관리 앱 <strong>Wearo</strong>(이하 "앱")에 오신 것을 환영합니다. 당사는 귀하의 프라이버시를 존중하며 개인 데이터 보호에 최선을 다합니다. 이 개인정보 처리방침은 앱이 정보를 어떻게 처리하고 사용하는지, 그리고 귀하에게 어떤 선택권이 있는지 설명합니다.', es: 'Te damos la bienvenida a <strong>Wearo</strong> (la "App"), una aplicación de gestión de armario personal. Respetamos tu privacidad y nos comprometemos a proteger tus datos personales. Esta Política de privacidad explica qué información gestiona la App, cómo se utiliza y qué opciones tienes.', fr: 'Bienvenue sur <strong>Wearo</strong> (l\'« Application »), une application de gestion de dressing personnel. Nous respectons votre vie privée et nous nous engageons à protéger vos données personnelles. Cette politique de confidentialité explique quelles informations l\'Application traite, comment elles sont utilisées et quels sont vos choix.' },
+        'privacy.intro_p2': { zh: '使用本应用即表示你同意本政策所述的做法。', ja: '本アプリを使用することにより、本ポリシーに記載された取扱いに同意したものとみなされます。', ko: '앱을 사용함으로써 이 정책에 설명된 관행에 동의하는 것으로 간주됩니다.', es: 'Al usar la App, aceptas las prácticas descritas en esta política.', fr: 'En utilisant l\'Application, vous acceptez les pratiques décrites dans cette politique.' },
+        'privacy.s1_h': { zh: '1. 我们收集的信息', ja: '1. 私たちが収集する情報', ko: '1. 수집하는 정보', es: '1. Información que recopilamos', fr: '1. Informations que nous collectons' },
+        'privacy.s1_p': { zh: '<strong>本应用不会收集、传输或共享你的个人信息。</strong>你在应用中创建的所有衣橱数据——包括衣物、搭配、穿着记录、收藏和统计——<strong>仅保存在你的设备本地</strong>。我们无法访问这些数据，它们也不会被上传到任何服务器。', ja: '<strong>本アプリはあなたの個人情報を収集、送信、共有しません。</strong>アプリ内で作成したすべてのワードローブデータ——衣類、コーデ、着用記録、お気に入り、統計を含む——は<strong>お使いの端末内にのみ保存されます</strong>。私たちがこのデータにアクセスすることはなく、サーバーにアップロードされることもありません。', ko: '<strong>앱은 귀하의 개인 정보를 수집, 전송 또는 공유하지 않습니다.</strong> 앱에서 생성한 모든 옷장 데이터 — 옷, 코디, 착용 기록, 즐겨찾기, 통계 포함 — 는 <strong>오직 기기에만 로컬로 저장됩니다</strong>. 당사는 이 데이터에 접근할 수 없으며 어떤 서버에도 업로드되지 않습니다.', es: '<strong>La App no recopila, transmite ni comparte tu información personal.</strong> Todos los datos del armario que crees en la App —incluidas prendas, looks, registros de uso, favoritos y estadísticas— se almacenan <strong>únicamente en tu dispositivo</strong>. No tenemos acceso a estos datos y nunca se suben a ningún servidor.', fr: '<strong>L\'Application ne collecte, ne transmet ni ne partage vos informations personnelles.</strong> Toutes les données de dressing que vous créez dans l\'Application — articles, tenues, historiques de port, favoris et statistiques — sont stockées <strong>uniquement sur votre appareil</strong>. Nous n\'avons pas accès à ces données et elles ne sont jamais envoyées sur un serveur.' },
+        'privacy.s2_h': { zh: '2. 位置信息', ja: '2. 位置情報', ko: '2. 위치 정보', es: '2. Información de ubicación', fr: '2. Informations de localisation' },
+        'privacy.s2_p': { zh: '本应用可能请求访问你的设备位置，<strong>仅用于获取当地天气</strong>，以改进今日穿搭推荐。请注意：', ja: '本アプリは、今日のコーデ提案を改善するため、<strong>現地の天気を取得する目的に限り</strong>端末の位置情報へのアクセスを求めることがあります。ご注意ください：', ko: '앱은 오늘의 코디 추천을 개선하기 위해 <strong>현지 날씨를 가져오는 용도로만</strong> 기기 위치 접근을 요청할 수 있습니다. 참고 사항:', es: 'La App puede solicitar acceso a la ubicación de tu dispositivo <strong>únicamente para obtener el tiempo local</strong> y mejorar la recomendación de hoy. Ten en cuenta:', fr: 'L\'Application peut demander l\'accès à la localisation de votre appareil <strong>uniquement pour obtenir la météo locale</strong> afin d\'améliorer la recommandation du jour. À noter :' },
+        'privacy.s2_l1': { zh: '位置权限是可选的。你可以在设备设置中拒绝，应用将继续按季节给出推荐。', ja: '位置情報の許可は任意です。端末の設定で拒否でき、その場合もアプリはシーズンに基づく提案を続けます。', ko: '위치 권한은 선택 사항입니다. 기기 설정에서 거부할 수 있으며, 앱은 계속 계절 기반 추천을 제공합니다.', es: 'El permiso de ubicación es opcional. Puedes denegarlo en los ajustes del dispositivo y la App seguirá funcionando con recomendaciones por estación.', fr: 'L\'autorisation de localisation est facultative. Vous pouvez la refuser dans les réglages de votre appareil et l\'Application continuera avec des recommandations saisonnières.' },
+        'privacy.s2_l2': { zh: '你的位置仅用于查询当前气温，不会被存储、记录或与你的身份关联。', ja: '位置情報は現在気温の取得にのみ使用され、保存・記録・本人との紐付けは行われません。', ko: '위치는 현재 기온 조회에만 사용되며 저장, 기록되거나 신원과 연결되지 않습니다.', es: 'Tu ubicación solo se usa para consultar la temperatura actual y no se almacena, registra ni vincula a tu identidad.', fr: 'Votre position sert uniquement à consulter la température actuelle ; elle n\'est ni stockée, ni journalisée, ni reliée à votre identité.' },
+        'privacy.s3_h': { zh: '3. 第三方服务', ja: '3. 第三者サービス', ko: '3. 제3자 서비스', es: '3. Servicios de terceros', fr: '3. Services tiers' },
+        'privacy.s3_p1': { zh: '本应用与以下第三方服务通信：', ja: '本アプリは次の第三者サービスと通信します：', ko: '앱은 다음 제3자 서비스와 통신합니다:', es: 'La App se comunica con el siguiente servicio de terceros:', fr: 'L\'Application communique avec le service tiers suivant :' },
+        'privacy.s3_l1': { zh: '<strong>Open-Meteo</strong>——用于获取你所在位置附近的实时气温。仅发送天气查询所需的坐标；不会共享任何个人账号数据、衣橱数据或标识符。详见 Open-Meteo 隐私条款：', ja: '<strong>Open-Meteo</strong>——おおよその現在地のリアルタイム気温を取得するために使用します。天気の照会に必要な座標のみを送信し、個人のアカウントデータ、ワードローブデータ、識別情報は一切共有しません。詳細は Open-Meteo のプライバシーポリシーをご確認ください：', ko: '<strong>Open-Meteo</strong> — 대략적인 위치의 실시간 기온을 가져오는 데 사용됩니다. 날씨 조회에 필요한 좌표만 전송되며 개인 계정 데이터, 옷장 데이터, 식별자는 공유되지 않습니다. 자세한 내용은 Open-Meteo 개인정보 정책을 참조하세요:', es: '<strong>Open-Meteo</strong>: se usa para obtener la temperatura actual de tu ubicación aproximada. Solo se envían las coordenadas necesarias para la consulta meteorológica; no se comparte ningún dato de cuenta personal, dato del armario ni identificador. Para más detalles, consulta la política de privacidad de Open-Meteo en', fr: '<strong>Open-Meteo</strong> — utilisé pour obtenir la température actuelle de votre position approximative. Seules les coordonnées nécessaires à la requête météo sont envoyées ; aucune donnée de compte, donnée de dressing ou identifiant n\'est partagé. Pour plus de détails, consultez la politique de confidentialité d\'Open-Meteo sur' },
+        'privacy.s3_p2': { zh: '本应用不包含任何广告 SDK，也不展示任何第三方广告。', ja: '本アプリには広告SDKは一切含まれておらず、第三者の広告は表示されません。', ko: '앱에는 광고 SDK가 포함되어 있지 않으며 제3자 광고도 표시되지 않습니다.', es: 'La App no contiene SDK publicitarios ni muestra anuncios de terceros.', fr: 'L\'Application ne contient aucun SDK publicitaire et n\'affiche aucune publicité tierce.' },
+        'privacy.s4_h': { zh: '4. 数据存储与安全', ja: '4. データの保存とセキュリティ', ko: '4. 데이터 저장 및 보안', es: '4. Almacenamiento y seguridad de los datos', fr: '4. Stockage et sécurité des données' },
+        'privacy.s4_p': { zh: '你的衣橱数据保存在设备的本地存储中，位于操作系统保护的沙盒区域。内置的备份功能会将数据导出为文件，由<strong>你</strong>自行选择保存或分享——我们永远不会收到这些文件。如果你删除本应用，所有本地数据将一并删除。', ja: 'ワードローブデータは端末のローカルストレージのうち、OSが保護するサンドボックス領域に保存されます。内蔵のバックアップ機能はデータをファイルとしてエクスポートし、保存や共有は<strong>あなた自身</strong>が選択します——私たちがそのファイルを受け取ることは一切ありません。本アプリを削除すると、ローカルデータもすべて削除されます。', ko: '옷장 데이터는 운영체제가 보호하는 기기 로컬 저장소의 샌드박스 영역에 저장됩니다. 내장된 백업 기능은 데이터를 파일로 내보내며, 저장 또는 공유는 <strong>사용자 본인이</strong> 선택합니다 — 당사는 이러한 파일을 절대 받지 않습니다. 앱을 삭제하면 모든 로컬 데이터도 함께 삭제됩니다.', es: 'Tus datos del armario se guardan en el almacenamiento local del dispositivo, dentro del área de sandbox protegida por el sistema operativo. La función de copia de seguridad integrada exporta los datos a un archivo que <strong>tú</strong> decides guardar o compartir; nosotros nunca recibimos esos archivos. Si eliminas la App, todos los datos locales se eliminan con ella.', fr: 'Vos données de dressing sont enregistrées dans le stockage local de votre appareil, dans la zone sandbox protégée par le système d\'exploitation. La fonction de sauvegarde intégrée exporte les données vers un fichier que <strong>vous</strong> choisissez d\'enregistrer ou de partager — nous ne recevons jamais ces fichiers. Si vous supprimez l\'Application, toutes les données locales sont supprimées avec elle.' },
+        'privacy.s5_h': { zh: '5. 你的权利', ja: '5. あなたの権利', ko: '5. 귀하의 권리', es: '5. Tus derechos', fr: '5. Vos droits' },
+        'privacy.s5_p': { zh: '由于所有数据都在你的设备上，你拥有完全控制权：', ja: 'すべてのデータが端末にあるため、あなたは完全な管理権を持っています：', ko: '모든 데이터가 기기에 있으므로 완전히 통제할 수 있습니다:', es: 'Como todos los datos residen en tu dispositivo, tienes el control total:', fr: 'Puisque toutes les données résident sur votre appareil, vous en avez le contrôle total :' },
+        'privacy.s5_l1': { zh: '<strong>访问与导出：</strong>随时使用备份功能导出你的数据。', ja: '<strong>アクセスとエクスポート：</strong>バックアップ機能でいつでもデータをエクスポートできます。', ko: '<strong>접근 및 내보내기:</strong> 백업 기능으로 언제든 데이터를 내보낼 수 있습니다.', es: '<strong>Acceso y exportación:</strong> usa la función de copia de seguridad para exportar tus datos en cualquier momento.', fr: '<strong>Accès et export :</strong> utilisez la fonction de sauvegarde pour exporter vos données à tout moment.' },
+        'privacy.s5_l2': { zh: '<strong>修改：</strong>在应用内直接编辑或删除任何衣物或搭配。', ja: '<strong>修正：</strong>アプリ内で衣類やコーデを直接編集・削除できます。', ko: '<strong>수정:</strong> 앱 안에서 옷이나 코디를 직접 수정 또는 삭제할 수 있습니다.', es: '<strong>Modificación:</strong> edita o elimina cualquier prenda o look directamente en la App.', fr: '<strong>Modification :</strong> modifiez ou supprimez tout vêtement ou tenue directement dans l\'Application.' },
+        'privacy.s5_l3': { zh: '<strong>删除：</strong>卸载应用即永久删除所有相关数据。', ja: '<strong>消去：</strong>アプリをアンインストールすると、関連データはすべて完全に削除されます。', ko: '<strong>삭제:</strong> 앱을 삭제하면 모든 관련 데이터가 영구적으로 삭제됩니다.', es: '<strong>Supresión:</strong> desinstalar la App elimina permanentemente todos los datos asociados.', fr: '<strong>Effacement :</strong> désinstaller l\'Application supprime définitivement toutes les données associées.' },
+        'privacy.s5_l4': { zh: '<strong>权限：</strong>随时通过设备设置撤销位置访问权限。', ja: '<strong>権限：</strong>端末の設定からいつでも位置情報へのアクセスを取り消せます。', ko: '<strong>권한:</strong> 기기 설정에서 언제든 위치 접근 권한을 철회할 수 있습니다.', es: '<strong>Permisos:</strong> revoca el acceso a la ubicación en cualquier momento desde los ajustes del dispositivo.', fr: '<strong>Autorisations :</strong> révoquez l\'accès à la localisation à tout moment via les réglages de votre appareil.' },
+        'privacy.s6_h': { zh: '6. 儿童隐私', ja: '6. お子様のプライバシー', ko: '6. 아동 개인정보', es: '6. Privacidad de los menores', fr: '6. Confidentialité des enfants' },
+        'privacy.s6_p': { zh: '本应用不会有意收集任何人（包括 13 岁以下儿童）的个人信息。由于不收集任何数据，本应用适合所有年龄段用户使用。', ja: '本アプリは、13歳未満のお子様を含むいかなる方からも意図的に個人情報を収集しません。データを一切収集しないため、本アプリはすべての年齢の方がご利用いただけます。', ko: '앱은 13세 미만 아동을 포함한 누구로부터도 의도적으로 개인 정보를 수집하지 않습니다. 데이터를 수집하지 않으므로 앱은 모든 연령이 사용하기에 안전합니다.', es: 'La App no recopila deliberadamente información personal de nadie, incluidos menores de 13 años. Como no se recopilan datos, la App es apta para todos los públicos.', fr: 'L\'Application ne collecte sciemment aucune information personnelle de quiconque, y compris des enfants de moins de 13 ans. Aucune donnée n\'étant collectée, l\'Application convient à tous les publics.' },
+        'privacy.s7_h': { zh: '7. 政策变更', ja: '7. ポリシーの変更', ko: '7. 정책 변경', es: '7. Cambios en esta política', fr: '7. Modifications de cette politique' },
+        'privacy.s7_p': { zh: '我们可能不定期更新本隐私政策。任何变更都会发布在本页并更新"最后更新"日期。重大变更也会在本应用的版本发布信息中注明。', ja: '本プライバシーポリシーは随時更新されることがあります。変更がある場合は本ページに掲示し、「最終更新日」を更新します。重要な変更はアプリのリリース情報にも明記されます。', ko: '이 개인정보 처리방침은 수시로 업데이트될 수 있습니다. 변경 사항은 이 페이지에 게시되고 "최종 업데이트" 날짜가 갱신됩니다. 중요한 변경 사항은 앱의 릴리스 정보에도 명시됩니다.', es: 'Podemos actualizar esta Política de privacidad de vez en cuando. Cualquier cambio se publicará en esta página con la fecha de "Última actualización" revisada. Los cambios importantes también se indicarán en la información de la versión de la App.', fr: 'Nous pouvons mettre à jour cette politique de confidentialité de temps à autre. Toute modification sera publiée sur cette page avec une date de « Dernière mise à jour » révisée. Les changements importants seront également signalés dans les notes de version de l\'Application.' },
+        'privacy.s8_h': { zh: '8. 联系我们', ja: '8. お問い合わせ', ko: '8. 문의하기', es: '8. Contacto', fr: '8. Nous contacter' },
+        'privacy.s8_p': { zh: '如果你对本隐私政策有任何疑问或顾虑，请联系我们：', ja: '本プライバシーポリシーについてご質問やご不明な点がございましたら、下記までお問い合わせください：', ko: '이 개인정보 처리방침에 대해 질문이나 우려가 있으시면 다음으로 연락해 주세요:', es: 'Si tienes alguna pregunta o inquietud sobre esta Política de privacidad, contáctanos en:', fr: 'Si vous avez des questions ou des préoccupations concernant cette politique de confidentialité, contactez-nous à :' },
+        'privacy.footer': { zh: '© 2026 Wearo. 保留所有权利。', ja: '&copy; 2026 Wearo. All rights reserved.', ko: '&copy; 2026 Wearo. All rights reserved.', es: '&copy; 2026 Wearo. Todos los derechos reservados.', fr: '&copy; 2026 Wearo. Tous droits réservés.' },
 
         /* ---------- terms.html ---------- */
-        'terms.title': { zh: '服务条款 - Wearo', en: 'Terms of Service - Wearo' },
-        'terms.h1': { zh: '服务条款', en: 'Terms of Service' },
-        'terms.updated': { zh: '最后更新：2026 年 8 月 10 日', en: 'Last Updated: August 10, 2026' },
-        'terms.intro_h': { zh: '引言', en: 'Introduction' },
-        'terms.intro_p': { zh: '欢迎使用 <strong>Wearo</strong>（下称"本应用"），一款个人衣橱管理应用。本服务条款（下称"条款"）约束你对本应用的访问与使用。下载、安装或使用本应用即表示你同意受本条款约束；如不同意，请勿使用本应用。', en: 'Welcome to <strong>Wearo</strong> (the "App"), a personal wardrobe management application. These Terms of Service ("Terms") govern your access to and use of the App. By downloading, installing, or using the App, you agree to be bound by these Terms. If you do not agree, please do not use the App.' },
-        'terms.s1_h': { zh: '1. 使用许可', en: '1. License to Use' },
-        'terms.s1_p1': { zh: '我们授予你有限的、非独占的、不可转让的、可撤销的许可，允许你在自己拥有或控制的设备上，按照本条款及适用的平台规则（如 Apple App Store 服务条款），出于个人非商业目的使用本应用。', en: 'We grant you a limited, non-exclusive, non-transferable, and revocable license to use the App for personal, non-commercial purposes on devices you own or control, in accordance with these Terms and the applicable platform rules (e.g., the Apple App Store Terms of Service).' },
-        'terms.s1_p2': { zh: '你不得：', en: 'You may not:' },
-        'terms.s1_l1': { zh: '复制、修改、分发、出售或出租本应用的任何部分；', en: 'Copy, modify, distribute, sell, or lease any part of the App;' },
-        'terms.s1_l2': { zh: '对本应用进行反向工程、反编译或尝试提取源代码，适用法律允许的范围除外；', en: 'Reverse engineer, decompile, or attempt to extract the source code of the App, except to the extent permitted by applicable law;' },
-        'terms.s1_l3': { zh: '将本应用或其内容用于任何非法目的。', en: 'Use the App or its contents for any unlawful purpose.' },
-        'terms.s2_h': { zh: '2. 你的数据', en: '2. Your Data' },
-        'terms.s2_p1': { zh: '你在应用中创建的全部内容——衣物、搭配、穿着记录、收藏和统计——都保存在你的设备本地，并且始终属于<strong>你的财产</strong>。我们不会访问、主张所有权，也不对其准确性承担责任。', en: 'All content you create in the App — clothing items, outfits, wear records, favorites, and statistics — is stored locally on your device and remains <strong>your property</strong>. We do not access, claim ownership of, or take responsibility for the accuracy of this content.' },
-        'terms.s2_p2': { zh: '你负责自行维护数据备份。本应用提供备份导出功能，建议定期使用。对于因设备故障、操作系统更新、删除应用或其他任何原因造成的数据丢失，我们不承担责任。', en: 'You are responsible for maintaining backups of your data. The App provides a backup export feature; we recommend using it regularly. We are not liable for any data loss caused by device failure, operating system updates, app deletion, or any other cause.' },
-        'terms.s3_h': { zh: '3. 可接受的使用', en: '3. Acceptable Use' },
-        'terms.s3_p': { zh: '你同意仅按本应用的预期用途将其用于个人衣橱管理。你不得以任何方式：', en: 'You agree to use the App only as intended for personal wardrobe management. You must not use the App in any way that:' },
-        'terms.s3_l1': { zh: '违反任何适用的法律法规；', en: 'Violates any applicable law or regulation;' },
-        'terms.s3_l2': { zh: '侵犯任何第三方的权利；', en: 'Infringes the rights of any third party;' },
-        'terms.s3_l3': { zh: '干扰或破坏本应用的完整性或性能。', en: 'Interferes with or disrupts the integrity or performance of the App.' },
-        'terms.s4_h': { zh: '4. 更新与可用性', en: '4. Updates &amp; Availability' },
-        'terms.s4_p': { zh: '我们可能不定期发布本应用的更新、改进或修改，某些功能可能变更或停止提供，恕不另行通知。由于维护、设备状况或我们无法控制的因素，本应用可能偶尔不可用。', en: 'We may release updates, improvements, or modifications to the App from time to time, and certain features may be changed or discontinued without notice. The App may occasionally be unavailable due to maintenance, device conditions, or factors beyond our control.' },
-        'terms.s5_h': { zh: '5. 第三方服务', en: '5. Third-Party Services' },
-        'terms.s5_p': { zh: '本应用集成 Open-Meteo 服务，为穿搭推荐提供天气信息。此类第三方服务由其各自运营方按"原样"提供，并受其自身条款约束。我们不对任何第三方内容的准确性、可用性或可靠性负责。', en: 'The App integrates the Open-Meteo service to provide weather information for outfit recommendations. Such third-party services are provided "as is" by their respective operators and are subject to their own terms. We are not responsible for the accuracy, availability, or reliability of any third-party content.' },
-        'terms.s6_h': { zh: '6. 免责声明', en: '6. Disclaimer of Warranties' },
-        'terms.s6_p': { zh: '本应用按"原样"和"可获得"的基础提供，不附带任何明示或暗示的保证，包括但不限于适销性、特定用途适用性和不侵权的保证。我们不保证本应用无错误、安全或不间断，也不保证穿搭推荐会符合你的期望。', en: 'THE APP IS PROVIDED ON AN "AS IS" AND "AS AVAILABLE" BASIS WITHOUT WARRANTIES OF ANY KIND, WHETHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. WE DO NOT WARRANT THAT THE APP WILL BE ERROR-FREE, SECURE, OR UNINTERRUPTED, OR THAT OUTFIT RECOMMENDATIONS WILL MEET YOUR EXPECTATIONS.' },
-        'terms.s7_h': { zh: '7. 责任限制', en: '7. Limitation of Liability' },
-        'terms.s7_p': { zh: '在适用法律允许的最大范围内，对于因使用本应用引起或与之相关的任何间接、附带、特殊或后果性损害，或任何数据、内容或利润的损失，我们不承担责任。我们的全部责任总额不超过你为本应用支付的金额（如有）。', en: 'TO THE MAXIMUM EXTENT PERMITTED BY LAW, WE SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, OR CONSEQUENTIAL DAMAGES, OR ANY LOSS OF DATA, CONTENT, OR PROFITS, ARISING OUT OF OR RELATED TO YOUR USE OF THE APP. OUR TOTAL LIABILITY SHALL NOT EXCEED THE AMOUNT YOU PAID FOR THE APP, IF ANY.' },
-        'terms.s8_h': { zh: '8. 终止', en: '8. Termination' },
-        'terms.s8_p': { zh: '你可以随时从设备上删除本应用以终止本条款。如果你违反本条款，我们可能暂停或终止你的使用权。第 2、6、7、9 条在终止后继续有效。', en: 'You may terminate these Terms at any time by deleting the App from your device. We may suspend or terminate your right to use the App if you breach these Terms. Sections 2, 6, 7, and 9 shall survive any termination.' },
-        'terms.s9_h': { zh: '9. 管辖法律', en: '9. Governing Law' },
-        'terms.s9_p': { zh: '本条款受适用法律管辖并按其解释，不考虑法律冲突原则。因本条款或使用本应用引起的任何争议，应提交有管辖权的法院解决。', en: 'These Terms shall be governed by and construed in accordance with applicable laws, without regard to conflict-of-law principles. Any dispute arising from these Terms or your use of the App shall be resolved in the competent courts of the applicable jurisdiction.' },
-        'terms.s10_h': { zh: '10. 条款变更', en: '10. Changes to These Terms' },
-        'terms.s10_p': { zh: '我们可能不定期更新本条款。更新后的版本将发布在本页并修订"最后更新"日期。变更生效后你继续使用本应用，即视为接受修订后的条款。', en: 'We may update these Terms from time to time. The updated version will be posted on this page with a revised "Last Updated" date. Your continued use of the App after the changes take effect constitutes acceptance of the revised Terms.' },
-        'terms.s11_h': { zh: '11. 联系我们', en: '11. Contact Us' },
-        'terms.s11_p': { zh: '如果你对本条款有任何疑问，请联系我们：', en: 'If you have any questions about these Terms, please contact us at:' },
-        'terms.footer': { zh: '© 2026 Wearo. 保留所有权利。', en: '&copy; 2026 Wearo. All rights reserved.' }
+        'terms.title': { zh: '服务条款 - Wearo', ja: '利用規約 - Wearo', ko: '이용약관 - Wearo', es: 'Términos del servicio - Wearo', fr: 'Conditions d\'utilisation - Wearo' },
+        'terms.h1': { zh: '服务条款', ja: '利用規約', ko: '이용약관', es: 'Términos del servicio', fr: 'Conditions d\'utilisation' },
+        'terms.updated': { zh: '最后更新：2026 年 8 月 10 日', ja: '最終更新日：2026年8月10日', ko: '최종 업데이트: 2026년 8월 10일', es: 'Última actualización: 10 de agosto de 2026', fr: 'Dernière mise à jour : 10 août 2026' },
+        'terms.intro_h': { zh: '引言', ja: 'はじめに', ko: '서론', es: 'Introducción', fr: 'Introduction' },
+        'terms.intro_p': { zh: '欢迎使用 <strong>Wearo</strong>（下称"本应用"），一款个人衣橱管理应用。本服务条款（下称"条款"）约束你对本应用的访问与使用。下载、安装或使用本应用即表示你同意受本条款约束；如不同意，请勿使用本应用。', ja: 'パーソナルなワードローブ管理アプリ <strong>Wearo</strong>（以下「本アプリ」）へようこそ。本利用規約（以下「本規約」）は、本アプリへのアクセスと利用に適用されます。本アプリをダウンロード、インストール、または使用することにより、本規約に同意したものとみなされます。同意されない場合は、本アプリを使用しないでください。', ko: '개인 옷장 관리 앱 <strong>Wearo</strong>(이하 "앱")에 오신 것을 환영합니다. 이 이용약관(이하 "약관")은 앱에 대한 접근과 사용을 규율합니다. 앱을 다운로드, 설치 또는 사용함으로써 이 약관에 동의하는 것으로 간주됩니다. 동의하지 않는 경우 앱을 사용하지 마세요.', es: 'Te damos la bienvenida a <strong>Wearo</strong> (la "App"), una aplicación de gestión de armario personal. Estos Términos del servicio (los "Términos") rigen tu acceso y uso de la App. Al descargar, instalar o usar la App, aceptas quedar sujeto a estos Términos. Si no estás de acuerdo, no uses la App.', fr: 'Bienvenue sur <strong>Wearo</strong> (l\'« Application »), une application de gestion de dressing personnel. Les présentes conditions d\'utilisation (les « Conditions ») régissent votre accès à l\'Application et son utilisation. En téléchargeant, installant ou utilisant l\'Application, vous acceptez d\'être lié par ces Conditions. Si vous n\'êtes pas d\'accord, veuillez ne pas utiliser l\'Application.' },
+        'terms.s1_h': { zh: '1. 使用许可', ja: '1. 利用許諾', ko: '1. 사용 라이선스', es: '1. Licencia de uso', fr: '1. Licence d\'utilisation' },
+        'terms.s1_p1': { zh: '我们授予你有限的、非独占的、不可转让的、可撤销的许可，允许你在自己拥有或控制的设备上，按照本条款及适用的平台规则（如 Apple App Store 服务条款），出于个人非商业目的使用本应用。', ja: '私たちは、あなたに対し、ご自身で所有または管理する端末において、本規約および適用されるプラットフォームのルール（Apple App Store 利用規約など）に従い、個人的かつ非商業的な目的で本アプリを利用するための、限定的、非独占的、譲渡不可、撤回可能な許諾を付与します。', ko: '당사는 귀하에게 본 약관 및 적용되는 플랫폼 규칙(예: Apple App Store 이용약관)에 따라 귀하가 소유하거나 관리하는 기기에서 개인적이고 비상업적인 목적으로 앱을 사용할 수 있는 제한적이고, 비독점적이며, 양도 불가능하고, 철회 가능한 라이선스를 부여합니다.', es: 'Te concedemos una licencia limitada, no exclusiva, intransferible y revocable para usar la App con fines personales y no comerciales en dispositivos que poseas o controles, de conformidad con estos Términos y las reglas de la plataforma aplicables (por ejemplo, los Términos de servicio de Apple App Store).', fr: 'Nous vous accordons une licence limitée, non exclusive, non transférable et révocable pour utiliser l\'Application à des fins personnelles et non commerciales sur des appareils que vous possédez ou contrôlez, conformément aux présentes Conditions et aux règles applicables de la plateforme (par exemple, les conditions d\'utilisation de l\'Apple App Store).' },
+        'terms.s1_p2': { zh: '你不得：', ja: '以下の行為は禁止されます：', ko: '다음 행위를 해서는 안 됩니다:', es: 'No puedes:', fr: 'Vous ne pouvez pas :' },
+        'terms.s1_l1': { zh: '复制、修改、分发、出售或出租本应用的任何部分；', ja: '本アプリのいかなる部分も複製、改変、配布、販売、賃貸すること。', ko: '앱의 어떠한 부분도 복제, 수정, 배포, 판매 또는 임대하는 행위;', es: 'Copiar, modificar, distribuir, vender o alquilar ninguna parte de la App;', fr: 'Copier, modifier, distribuer, vendre ou louer une quelconque partie de l\'Application ;' },
+        'terms.s1_l2': { zh: '对本应用进行反向工程、反编译或尝试提取源代码，适用法律允许的范围除外；', ja: '適用される法令で認められる範囲を除き、本アプリのリバースエンジニアリング、逆コンパイル、ソースコードの抽出を試みること。', ko: '적용 법률이 허용하는 범위를 제외하고 앱을 리버스 엔지니어링, 디컴파일하거나 소스 코드를 추출하려는 행위;', es: 'Realizar ingeniería inversa, descompilar o intentar extraer el código fuente de la App, salvo en la medida permitida por la ley aplicable;', fr: 'Rétroconcevoir, décompiler ou tenter d\'extraire le code source de l\'Application, sauf dans la mesure permise par la loi applicable ;' },
+        'terms.s1_l3': { zh: '将本应用或其内容用于任何非法目的。', ja: '本アプリまたはその内容を違法な目的で使用すること。', ko: '앱 또는 그 콘텐츠를 불법적인 목적으로 사용하는 행위.', es: 'Usar la App o sus contenidos para cualquier fin ilícito.', fr: 'Utiliser l\'Application ou son contenu à des fins illégales.' },
+        'terms.s2_h': { zh: '2. 你的数据', ja: '2. あなたのデータ', ko: '2. 귀하의 데이터', es: '2. Tus datos', fr: '2. Vos données' },
+        'terms.s2_p1': { zh: '你在应用中创建的全部内容——衣物、搭配、穿着记录、收藏和统计——都保存在你的设备本地，并且始终属于<strong>你的财产</strong>。我们不会访问、主张所有权，也不对其准确性承担责任。', ja: 'あなたがアプリ内で作成したすべてのコンテンツ——衣類、コーデ、着用記録、お気に入り、統計——は端末内にローカル保存され、常に<strong>あなたの財産</strong>です。私たちがアクセスしたり所有権を主張したりすることはなく、その正確性についても責任を負いません。', ko: '앱에서 생성한 모든 콘텐츠 — 옷, 코디, 착용 기록, 즐겨찾기, 통계 — 는 기기에 로컬로 저장되며 항상 <strong>귀하의 소유</strong>입니다. 당사는 접근하거나 소유권을 주장하지 않으며 정확성에 대한 책임도 지지 않습니다.', es: 'Todo el contenido que crees en la App —prendas, looks, registros de uso, favoritos y estadísticas— se almacena localmente en tu dispositivo y sigue siendo <strong>de tu propiedad</strong>. No accedemos a él, no reclamamos su titularidad ni asumimos responsabilidad por su exactitud.', fr: 'Tout le contenu que vous créez dans l\'Application — articles, tenues, historiques de port, favoris et statistiques — est stocké localement sur votre appareil et demeure <strong>votre propriété</strong>. Nous n\'y accédons pas, n\'en revendiquons pas la propriété et n\'assumons aucune responsabilité quant à son exactitude.' },
+        'terms.s2_p2': { zh: '你负责自行维护数据备份。本应用提供备份导出功能，建议定期使用。对于因设备故障、操作系统更新、删除应用或其他任何原因造成的数据丢失，我们不承担责任。', ja: 'データのバックアップ維持はお客様の責任です。本アプリにはバックアップのエクスポート機能が用意されており、定期的な利用を推奨します。端末の故障、OSのアップデート、アプリの削除、その他の理由によるデータ損失について、私たちは責任を負いません。', ko: '데이터 백업 유지는 귀하의 책임입니다. 앱은 백업 내보내기 기능을 제공하며 정기적인 사용을 권장합니다. 기기 고장, 운영체제 업데이트, 앱 삭제 또는 기타 원인으로 인한 데이터 손실에 대해 당사는 책임을 지지 않습니다.', es: 'Eres responsable de mantener copias de seguridad de tus datos. La App ofrece una función de exportación de copias; recomendamos usarla periódicamente. No nos hacemos responsables de la pérdida de datos causada por fallos del dispositivo, actualizaciones del sistema operativo, eliminación de la App o cualquier otra causa.', fr: 'Vous êtes responsable de la sauvegarde de vos données. L\'Application fournit une fonction d\'export de sauvegarde ; nous recommandons de l\'utiliser régulièrement. Nous ne sommes pas responsables de toute perte de données causée par une panne d\'appareil, une mise à jour du système d\'exploitation, la suppression de l\'Application ou toute autre cause.' },
+        'terms.s3_h': { zh: '3. 可接受的使用', ja: '3. 許容される利用', ko: '3. 허용되는 사용', es: '3. Uso aceptable', fr: '3. Utilisation acceptable' },
+        'terms.s3_p': { zh: '你同意仅按本应用的预期用途将其用于个人衣橱管理。你不得以任何方式：', ja: '本アプリは、個人的なワードローブ管理という本来の用途にのみ使用することに同意するものとします。次のような方法で使用してはなりません：', ko: '앱은 개인 옷장 관리라는 의도된 용도로만 사용하는 데 동의합니다. 다음과 같은 방식으로 앱을 사용해서는 안 됩니다:', es: 'Aceptas usar la App solo según lo previsto para la gestión personal del armario. No debes usar la App de ninguna manera que:', fr: 'Vous acceptez d\'utiliser l\'Application uniquement aux fins prévues de gestion personnelle de dressing. Vous ne devez pas utiliser l\'Application d\'une manière qui :' },
+        'terms.s3_l1': { zh: '违反任何适用的法律法规；', ja: '適用される法令に違反すること。', ko: '적용되는 법률 또는 규정을 위반하는 행위;', es: 'Infrinja cualquier ley o normativa aplicable;', fr: 'Enfreint toute loi ou réglementation applicable ;' },
+        'terms.s3_l2': { zh: '侵犯任何第三方的权利；', ja: '第三者の権利を侵害すること。', ko: '제3자의 권리를 침해하는 행위;', es: 'Vulnere los derechos de terceros;', fr: 'Porte atteinte aux droits d\'un tiers ;' },
+        'terms.s3_l3': { zh: '干扰或破坏本应用的完整性或性能。', ja: '本アプリの完全性や性能を妨害・損なうこと。', ko: '앱의 무결성 또는 성능을 방해하거나 훼손하는 행위.', es: 'Interfiera o altere la integridad o el rendimiento de la App.', fr: 'Interfère avec ou perturbe l\'intégrité ou les performances de l\'Application.' },
+        'terms.s4_h': { zh: '4. 更新与可用性', ja: '4. 更新と可用性', ko: '4. 업데이트 및 가용성', es: '4. Actualizaciones y disponibilidad', fr: '4. Mises à jour et disponibilité' },
+        'terms.s4_p': { zh: '我们可能不定期发布本应用的更新、改进或修改，某些功能可能变更或停止提供，恕不另行通知。由于维护、设备状况或我们无法控制的因素，本应用可能偶尔不可用。', ja: '本アプリのアップデート、改善、変更を随時リリースすることがあり、一部の機能は予告なく変更・終了される場合があります。メンテナンス、端末の状態、または私たちの管理外の要因により、本アプリが一時的に利用できなくなることがあります。', ko: '당사는 수시로 앱의 업데이트, 개선 또는 수정을 제공할 수 있으며, 일부 기능은 통지 없이 변경되거나 중단될 수 있습니다. 유지보수, 기기 상태 또는 당사가 통제할 수 없는 요인으로 인해 앱이 가끔 사용 불가능할 수 있습니다.', es: 'Podemos publicar actualizaciones, mejoras o modificaciones de la App de vez en cuando, y determinadas funciones pueden cambiarse o retirarse sin previo aviso. La App puede no estar disponible ocasionalmente por mantenimiento, condiciones del dispositivo o factores fuera de nuestro control.', fr: 'Nous pouvons publier de temps à autre des mises à jour, améliorations ou modifications de l\'Application, et certaines fonctionnalités peuvent être modifiées ou interrompues sans préavis. L\'Application peut être occasionnellement indisponible en raison de maintenance, de l\'état de l\'appareil ou de facteurs hors de notre contrôle.' },
+        'terms.s5_h': { zh: '5. 第三方服务', ja: '5. 第三者サービス', ko: '5. 제3자 서비스', es: '5. Servicios de terceros', fr: '5. Services tiers' },
+        'terms.s5_p': { zh: '本应用集成 Open-Meteo 服务，为穿搭推荐提供天气信息。此类第三方服务由其各自运营方按"原样"提供，并受其自身条款约束。我们不对任何第三方内容的准确性、可用性或可靠性负责。', ja: '本アプリはコーデ提案のために天気情報を提供する Open-Meteo サービスを統合しています。このような第三者サービスは各運営者により「現状のまま」提供され、それぞれの規約が適用されます。私たちは第三者コンテンツの正確性、可用性、信頼性について一切責任を負いません。', ko: '앱은 코디 추천을 위한 날씨 정보를 제공하기 위해 Open-Meteo 서비스를 통합합니다. 이러한 제3자 서비스는 각 운영자가 "있는 그대로" 제공하며 자체 약관의 적용을 받습니다. 당사는 제3자 콘텐츠의 정확성, 가용성 또는 신뢰성에 대해 책임을 지지 않습니다.', es: 'La App integra el servicio Open-Meteo para proporcionar información meteorológica para las recomendaciones de looks. Dichos servicios de terceros se ofrecen "tal cual" por sus respectivos operadores y están sujetos a sus propios términos. No nos responsabilizamos de la exactitud, disponibilidad o fiabilidad de ningún contenido de terceros.', fr: 'L\'Application intègre le service Open-Meteo pour fournir des informations météo aux recommandations de tenues. Ces services tiers sont fournis « en l\'état » par leurs opérateurs respectifs et sont soumis à leurs propres conditions. Nous ne sommes pas responsables de l\'exactitude, de la disponibilité ou de la fiabilité de tout contenu tiers.' },
+        'terms.s6_h': { zh: '6. 免责声明', ja: '6. 保証の否認', ko: '6. 보증 부인', es: '6. Exclusión de garantías', fr: '6. Exclusion de garanties' },
+        'terms.s6_p': { zh: '本应用按"原样"和"可获得"的基础提供，不附带任何明示或暗示的保证，包括但不限于适销性、特定用途适用性和不侵权的保证。我们不保证本应用无错误、安全或不间断，也不保证穿搭推荐会符合你的期望。', ja: '本アプリは「現状のまま」かつ「利用可能な限り」で提供され、商品性、特定目的への適合性、非侵害の保証を含むがこれに限定されない、明示または黙示の一切の保証を伴いません。本アプリにエラーがないこと、安全であること、中断されないこと、コーデ提案が期待に沿うことを保証するものではありません。', ko: '앱은 "있는 그대로" 및 "이용 가능한 상태로" 제공되며, 상품성, 특정 목적 적합성, 비침해에 대한 보증을 포함하되 이에 국한되지 않는 명시적 또는 묵시적 보증이 없습니다. 앱이 오류가 없거나 안전하거나 중단되지 않는다는 것, 또는 코디 추천이 기대에 부응한다는 것을 보증하지 않습니다.', es: 'LA APP SE PROPORCIONA "TAL CUAL" Y "SEGÚN DISPONIBILIDAD" SIN GARANTÍAS DE NINGÚN TIPO, YA SEAN EXPRESAS O IMPLÍCITAS, INCLUIDAS, ENTRE OTRAS, LAS GARANTÍAS DE COMERCIABILIDAD, IDONEIDAD PARA UN FIN PARTICULAR Y NO INFRACCIÓN. NO GARANTIZAMOS QUE LA APP ESTÉ LIBRE DE ERRORES, SEA SEGURA O ININTERRUMPIDA, NI QUE LAS RECOMENDACIONES DE LOOKS CUMPLAN TUS EXPECTATIVAS.', fr: 'L\'APPLICATION EST FOURNIE « EN L\'ÉTAT » ET « SELON DISPONIBILITÉ » SANS GARANTIE D\'AUCUNE SORTE, EXPRESSE OU IMPLICITE, Y COMPRIS, SANS S\'Y LIMITER, LES GARANTIES DE QUALITÉ MARCHANDE, D\'ADÉQUATION À UN USAGE PARTICULIER ET DE NON-CONTREFAÇON. NOUS NE GARANTISSONS PAS QUE L\'APPLICATION SERA EXEMPTE D\'ERREURS, SÛRE OU ININTERROMPUE, NI QUE LES RECOMMANDATIONS DE TENUES RÉPONDRONT À VOS ATTENTES.' },
+        'terms.s7_h': { zh: '7. 责任限制', ja: '7. 責任の制限', ko: '7. 책임 제한', es: '7. Limitación de responsabilidad', fr: '7. Limitation de responsabilité' },
+        'terms.s7_p': { zh: '在适用法律允许的最大范围内，对于因使用本应用引起或与之相关的任何间接、附带、特殊或后果性损害，或任何数据、内容或利润的损失，我们不承担责任。我们的全部责任总额不超过你为本应用支付的金额（如有）。', ja: '適用される法令で認められる最大限の範囲において、本アプリの利用に起因または関連する間接的、付随的、特別的、結果的損害、またはデータ、コンテンツ、利益の損失について、私たちは責任を負いません。私たちの責任総額は、本アプリに対してお客様が支払った金額（ある場合）を超えません。', ko: '법률이 허용하는 최대 한도로, 앱 사용으로 인해 발생하거나 관련된 간접적, 부수적, 특별 또는 결과적 손해, 또는 데이터, 콘텐츠, 이익 손실에 대해 당사는 책임을 지지 않습니다. 당사의 총 책임은 앱에 대해 지불한 금액(있는 경우)을 초과하지 않습니다.', es: 'EN LA MEDIDA MÁXIMA PERMITIDA POR LA LEY, NO SEREMOS RESPONSABLES DE NINGÚN DAÑO INDIRECTO, INCIDENTAL, ESPECIAL O CONSECUENTE, NI DE NINGUNA PÉRDIDA DE DATOS, CONTENIDO O BENEFICIOS, DERIVADA DE O RELACIONADA CON TU USO DE LA APP. NUESTRA RESPONSABILIDAD TOTAL NO EXCEDERÁ EL IMPORTE QUE HAYAS PAGADO POR LA APP, SI LO HUBIERA.', fr: 'DANS TOUTE LA MESURE PERMISE PAR LA LOI, NOUS NE SERONS PAS RESPONSABLES DES DOMMAGES INDIRECTS, ACCESSOIRES, SPÉCIAUX OU CONSÉCUTIFS, NI DE TOUTE PERTE DE DONNÉES, DE CONTENU OU DE PROFITS, DÉCOULANT DE OU LIÉE À VOTRE UTILISATION DE L\'APPLICATION. NOTRE RESPONSABILITÉ GLOBALE NE DÉPASSERA PAS LE MONTANT QUE VOUS AVEZ PAYÉ POUR L\'APPLICATION, LE CAS ÉCHÉANT.' },
+        'terms.s8_h': { zh: '8. 终止', ja: '8. 終了', ko: '8. 해지', es: '8. Terminación', fr: '8. Résiliation' },
+        'terms.s8_p': { zh: '你可以随时从设备上删除本应用以终止本条款。如果你违反本条款，我们可能暂停或终止你的使用权。第 2、6、7、9 条在终止后继续有效。', ja: '端末から本アプリを削除することで、いつでも本規約を終了できます。お客様が本規約に違反した場合、利用を一時停止または終了させることがあります。第2条、第6条、第7条、第9条は終了後も存続します。', ko: '기기에서 앱을 삭제하여 언제든 이 약관을 해지할 수 있습니다. 약관을 위반할 경우 사용 권한을 일시 중지하거나 해지할 수 있습니다. 제2조, 제6조, 제7조, 제9조는 해지 후에도 존속합니다.', es: 'Puedes rescindir estos Términos en cualquier momento eliminando la App de tu dispositivo. Podemos suspender o poner fin a tu derecho de uso si incumples estos Términos. Las secciones 2, 6, 7 y 9 seguirán vigentes tras cualquier terminación.', fr: 'Vous pouvez résilier ces Conditions à tout moment en supprimant l\'Application de votre appareil. Nous pouvons suspendre ou résilier votre droit d\'utilisation en cas de violation de ces Conditions. Les sections 2, 6, 7 et 9 survivront à toute résiliation.' },
+        'terms.s9_h': { zh: '9. 管辖法律', ja: '9. 準拠法', ko: '9. 준거법', es: '9. Ley aplicable', fr: '9. Droit applicable' },
+        'terms.s9_p': { zh: '本条款受适用法律管辖并按其解释，不考虑法律冲突原则。因本条款或使用本应用引起的任何争议，应提交有管辖权的法院解决。', ja: '本規約は、法の抵触に関する原則にかかわらず、適用される法令に準拠しこれに従って解釈されます。本規約または本アプリの利用に起因する紛争は、管轄権を有する裁判所に付託されるものとします。', ko: '이 약관은 법률 충돌 원칙에 관계없이 적용 법률의 적용을 받고 그에 따라 해석됩니다. 이 약관 또는 앱 사용으로 발생하는 분쟁은 관할 법원에서 해결됩니다.', es: 'Estos Términos se regirán e interpretarán de conformidad con las leyes aplicables, sin atender a conflictos de normas. Cualquier controversia derivada de estos Términos o del uso de la App se resolverá ante los tribunales competentes de la jurisdicción aplicable.', fr: 'Ces Conditions sont régies et interprétées conformément aux lois applicables, sans égard aux principes de conflit de lois. Tout litige découlant de ces Conditions ou de votre utilisation de l\'Application sera soumis aux tribunaux compétents de la juridiction applicable.' },
+        'terms.s10_h': { zh: '10. 条款变更', ja: '10. 規約の変更', ko: '10. 약관 변경', es: '10. Cambios en estos Términos', fr: '10. Modification des Conditions' },
+        'terms.s10_p': { zh: '我们可能不定期更新本条款。更新后的版本将发布在本页并修订"最后更新"日期。变更生效后你继续使用本应用，即视为接受修订后的条款。', ja: '本規約は随時更新されることがあります。更新版は本ページに掲示され、「最終更新日」が改訂されます。変更の効力発生後に本アプリを引き続きご利用いただくことにより、改訂後の規約に同意したものとみなされます。', ko: '이 약관은 수시로 업데이트될 수 있습니다. 업데이트된 버전은 이 페이지에 게시되고 "최종 업데이트" 날짜가 수정됩니다. 변경 사항이 효력을 발생한 후 앱을 계속 사용하면 수정된 약관을 수락한 것으로 간주됩니다.', es: 'Podemos actualizar estos Términos de vez en cuando. La versión actualizada se publicará en esta página con la fecha de "Última actualización" revisada. Tu uso continuado de la App después de que los cambios surtan efecto constituye la aceptación de los Términos revisados.', fr: 'Nous pouvons mettre à jour ces Conditions de temps à autre. La version mise à jour sera publiée sur cette page avec une date de « Dernière mise à jour » révisée. Votre utilisation continue de l\'Application après l\'entrée en vigueur des modifications vaut acceptation des Conditions révisées.' },
+        'terms.s11_h': { zh: '11. 联系我们', ja: '11. お問い合わせ', ko: '11. 문의하기', es: '11. Contacto', fr: '11. Nous contacter' },
+        'terms.s11_p': { zh: '如果你对本条款有任何疑问，请联系我们：', ja: '本規約についてご質問がございましたら、下記までお問い合わせください：', ko: '이 약관에 대해 질문이 있으시면 다음으로 연락해 주세요:', es: 'Si tienes alguna pregunta sobre estos Términos, contáctanos en:', fr: 'Si vous avez des questions concernant ces Conditions, contactez-nous à :' },
+        'terms.footer': { zh: '© 2026 Wearo. 保留所有权利。', ja: '&copy; 2026 Wearo. All rights reserved.', ko: '&copy; 2026 Wearo. All rights reserved.', es: '&copy; 2026 Wearo. Todos los derechos reservados.', fr: '&copy; 2026 Wearo. Tous droits réservés.' }
     };
+
+    function isLang(v) {
+        return LANGS.indexOf(v) !== -1;
+    }
 
     function detect() {
         try {
             var params = new URLSearchParams(window.location.search);
             var q = (params.get('lang') || '').toLowerCase();
-            if (q.indexOf('zh') === 0) return 'zh';
-            if (q.indexOf('en') === 0) return 'en';
+            for (var i = 0; i < LANGS.length; i++) {
+                if (q.indexOf(LANGS[i]) === 0) return LANGS[i];
+            }
 
             var saved = '';
             try { saved = window.localStorage.getItem('wearo-lang') || ''; } catch (e) {}
-            if (saved === 'zh' || saved === 'en') return saved;
+            if (isLang(saved)) return saved;
 
             var nav = (window.navigator.language || '').toLowerCase();
-            return nav.indexOf('zh') === 0 ? 'zh' : 'en';
+            for (var j = 0; j < LANGS.length; j++) {
+                if (nav.indexOf(LANGS[j]) === 0) return LANGS[j];
+            }
+            return 'en';
         } catch (e) {
             return 'en';
         }
     }
 
     function apply(lang) {
-        if (lang !== 'zh') return; // 英文即页面默认内容，无需改动 DOM
+        if (lang === 'en') return; // 英文即页面默认内容，无需改动 DOM
         document.querySelectorAll('[data-i18n]').forEach(function (el) {
             var entry = I18N[el.getAttribute('data-i18n')];
-            if (entry && entry.zh != null) el.textContent = entry.zh;
+            if (entry && entry[lang] != null) el.textContent = entry[lang];
         });
         document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
             var entry = I18N[el.getAttribute('data-i18n-html')];
-            if (entry && entry.zh != null) el.innerHTML = entry.zh;
+            if (entry && entry[lang] != null) el.innerHTML = entry[lang];
         });
     }
 
     function buildSwitcher(lang) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.id = 'lang-switch';
-        btn.textContent = (I18N['ui.lang_switch'] || {})[lang] || 'English';
-        btn.addEventListener('click', function () {
-            var next = lang === 'zh' ? 'en' : 'zh';
-            try { window.localStorage.setItem('wearo-lang', next); } catch (e) {}
+        var sel = document.createElement('select');
+        sel.id = 'lang-switch';
+        sel.setAttribute('aria-label', 'Language');
+        LANGS.forEach(function (code) {
+            var opt = document.createElement('option');
+            opt.value = code;
+            opt.textContent = LANG_LABELS[code];
+            if (code === lang) opt.selected = true;
+            sel.appendChild(opt);
+        });
+        sel.addEventListener('change', function () {
+            try { window.localStorage.setItem('wearo-lang', sel.value); } catch (e) {}
             // 若 URL 带有 ?lang= 参数，同步改写为新语言，避免刷新后手动切换被旧参数覆盖
             try {
                 var url = new URL(window.location.href);
                 if (url.searchParams.has('lang')) {
-                    url.searchParams.set('lang', next);
+                    url.searchParams.set('lang', sel.value);
                     window.history.replaceState(null, '', url);
                 }
             } catch (e) {}
             window.location.reload();
         });
-        document.body.appendChild(btn);
+        document.body.appendChild(sel);
     }
 
     function init() {
         var lang = detect();
-        document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : 'en';
+        document.documentElement.lang = LANG_ATTRS[lang] || lang;
         apply(lang);
         var titleKey = document.body.getAttribute('data-i18n-title');
         if (titleKey && I18N[titleKey] && I18N[titleKey][lang]) {

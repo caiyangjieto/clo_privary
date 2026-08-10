@@ -61,61 +61,76 @@
         color: var(--muted);
         font-size: 13px;
     }
+    #lang-switch {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        padding: 6px 14px;
+        border: 1px solid var(--primary);
+        border-radius: 999px;
+        background: var(--card);
+        color: var(--primary);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        z-index: 10;
+    }
 </style>
 </head>
-<body>
+<body data-i18n-title="about.title">
 <div class="container">
 
     <header>
-        <h1>About Wearo</h1>
-        <p class="updated">Version 1.0.0</p>
+        <h1 data-i18n="about.h1">About Wearo</h1>
+        <p class="updated" data-i18n="about.version">Version 1.0.0</p>
     </header>
 
     <section>
-        <h2>What is Wearo?</h2>
-        <p><strong>Wearo</strong> is a personal wardrobe management app that helps you organize your clothing, plan outfits, and understand your dressing habits. Everything happens on your device — simple, private, and distraction-free.</p>
+        <h2 data-i18n="about.what_h">What is Wearo?</h2>
+        <p data-i18n-html="about.what_p"><strong>Wearo</strong> is a personal wardrobe management app that helps you organize your clothing, plan outfits, and understand your dressing habits. Everything happens on your device — simple, private, and distraction-free.</p>
     </section>
 
     <section>
-        <h2>Key Features</h2>
+        <h2 data-i18n="about.features_h">Key Features</h2>
         <ul>
-            <li><strong>Wardrobe Organization</strong> — catalog every item with category, color, season, brand, and custom tags, then filter with a single tap.</li>
-            <li><strong>Outfit Planning</strong> — combine items into outfits, and get a daily recommendation tailored to the current season.</li>
-            <li><strong>Weather Awareness</strong> — optionally share your location to fetch local temperature, making today's recommendation match the real weather.</li>
-            <li><strong>Wear Tracking &amp; Insights</strong> — record what you wear, view statistics like most-worn items, category balance, and seasonal gaps.</li>
-            <li><strong>Local-First &amp; Backup</strong> — all data stays on your device; export and import backups whenever you like.</li>
-            <li><strong>Bilingual</strong> — full support for English and Simplified Chinese, following your system language.</li>
+            <li data-i18n-html="about.f1"><strong>Wardrobe Organization</strong> — catalog every item with category, color, season, brand, and custom tags, then filter with a single tap.</li>
+            <li data-i18n-html="about.f2"><strong>Outfit Planning</strong> — combine items into outfits, and get a daily recommendation tailored to the current season.</li>
+            <li data-i18n-html="about.f3"><strong>Weather Awareness</strong> — optionally share your location to fetch local temperature, making today's recommendation match the real weather.</li>
+            <li data-i18n-html="about.f4"><strong>Wear Tracking &amp; Insights</strong> — record what you wear, view statistics like most-worn items, category balance, and seasonal gaps.</li>
+            <li data-i18n-html="about.f5"><strong>Local-First &amp; Backup</strong> — all data stays on your device; export and import backups whenever you like.</li>
+            <li data-i18n-html="about.f6"><strong>Bilingual</strong> — full support for English and Simplified Chinese, following your system language.</li>
         </ul>
     </section>
 
     <section>
-        <h2>Our Philosophy</h2>
+        <h2 data-i18n="about.philosophy_h">Our Philosophy</h2>
         <ul>
-            <li><strong>Privacy first:</strong> no accounts, no data collection, no advertising — your wardrobe belongs to you alone.</li>
-            <li><strong>Simplicity:</strong> focused tools without bloat, designed for everyday use.</li>
-            <li><strong>Ownership:</strong> your data lives on your device and can be exported at any time.</li>
+            <li data-i18n-html="about.p1"><strong>Privacy first:</strong> no accounts, no data collection, no advertising — your wardrobe belongs to you alone.</li>
+            <li data-i18n-html="about.p2"><strong>Simplicity:</strong> focused tools without bloat, designed for everyday use.</li>
+            <li data-i18n-html="about.p3"><strong>Ownership:</strong> your data lives on your device and can be exported at any time.</li>
         </ul>
     </section>
 
     <section>
-        <h2>Legal</h2>
-        <p>Learn more about how the App handles your data and the rules of use:</p>
+        <h2 data-i18n="about.legal_h">Legal</h2>
+        <p data-i18n="about.legal_p">Learn more about how the App handles your data and the rules of use:</p>
         <ul>
-            <li><a href="privacy-policy.html">Privacy Policy</a></li>
-            <li><a href="terms.html">Terms of Service</a></li>
+            <li><a href="privacy-policy.html" data-i18n="about.privacy_link">Privacy Policy</a></li>
+            <li><a href="terms.html" data-i18n="about.terms_link">Terms of Service</a></li>
         </ul>
     </section>
 
     <section>
-        <h2>Contact Us</h2>
-        <p>Questions, suggestions, or feedback? We'd love to hear from you:</p>
+        <h2 data-i18n="about.contact_h">Contact Us</h2>
+        <p data-i18n="about.contact_p">Questions, suggestions, or feedback? We'd love to hear from you:</p>
         <p><a href="mailto:caiyangjieto@gmail.com">caiyangjieto@gmail.com</a></p>
     </section>
 
-    <footer>
+    <footer data-i18n="about.footer">
         &copy; 2026 Wearo. All rights reserved.
     </footer>
 
 </div>
+<script src="i18n.js"></script>
 </body>
 </html>

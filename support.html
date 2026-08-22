@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support - Wearo</title>
+<style>
+    :root {
+        --primary: #4A6FA5;
+        --text: #2d3436;
+        --muted: #636e72;
+        --bg: #f7f8fa;
+        --card: #ffffff;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+        font-size: 16px;
+    }
+    .container {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 48px 24px 80px;
+    }
+    header h1 {
+        font-size: 30px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+    header .updated {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 32px;
+    }
+    section {
+        background: var(--card);
+        border-radius: 14px;
+        padding: 24px 28px;
+        margin-bottom: 16px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    section h2 {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--primary);
+    }
+    section p, section li {
+        color: var(--text);
+        margin-bottom: 10px;
+    }
+    section ul { padding-left: 22px; }
+    section li { margin-bottom: 6px; }
+    a { color: var(--primary); }
+    footer {
+        margin-top: 40px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+    }
+    #lang-switch {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        padding: 6px 14px;
+        border: 1px solid var(--primary);
+        border-radius: 999px;
+        background: var(--card);
+        color: var(--primary);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        z-index: 10;
+    }
+</style>
+</head>
+<body data-i18n-title="support.title">
+<div class="container">
+
+    <header>
+        <h1 data-i18n="support.h1">Wearo Support</h1>
+        <p class="updated" data-i18n="support.updated">We're here to help</p>
+    </header>
+
+    <section>
+        <h2 data-i18n="support.contact_h">Contact Us</h2>
+        <p data-i18n="support.contact_p">If you run into a problem, have a question, or want to share feedback, email us and we'll get back to you:</p>
+        <p><a href="mailto:caiyangjieto@gmail.com">caiyangjieto@gmail.com</a></p>
+        <p data-i18n="support.contact_tip">Tip: include your device model and iOS version so we can help faster.</p>
+    </section>
+
+    <section>
+        <h2 data-i18n="support.faq_h">Frequently Asked Questions</h2>
+        <ul>
+            <li data-i18n-html="support.faq1"><strong>Where is my data stored?</strong> All wardrobe data and photos stay on your device — nothing is uploaded to any server.</li>
+            <li data-i18n-html="support.faq2"><strong>Why does the app ask for my location?</strong> Only to fetch the local temperature so today's outfit recommendation matches the weather. It's optional — you can decline and the app keeps working with season-based picks.</li>
+            <li data-i18n-html="support.faq3"><strong>How does the daily recommendation work?</strong> Each morning Wearo scores your outfits by season fit, wear frequency and recent usage, then rotates the pick daily so your looks don't repeat.</li>
+            <li data-i18n-html="support.faq4"><strong>Is there an outfit limit?</strong> You can create up to 30 outfits for free. Wearo is completely free, with no ads, subscriptions or in-app purchases.</li>
+            <li data-i18n-html="support.faq5"><strong>Which devices are supported?</strong> Wearo runs on iPhone with iOS 15.0 or later.</li>
+            <li data-i18n-html="support.faq6"><strong>Why is my widget not updating?</strong> The widget refreshes daily and immediately after you log a wear. If it looks stale, open the app once to trigger a refresh.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h2 data-i18n="support.legal_h">Legal</h2>
+        <ul>
+            <li><a href="privacy-policy.html" data-i18n="support.privacy_link">Privacy Policy</a></li>
+            <li><a href="terms.html" data-i18n="support.terms_link">Terms of Service</a></li>
+            <li><a href="about.html" data-i18n="support.about_link">About Wearo</a></li>
+        </ul>
+    </section>
+
+    <footer data-i18n="support.footer">
+        &copy; 2026 Wearo. All rights reserved.
+    </footer>
+
+</div>
+<script src="i18n.js"></script>
+</body>
+</html>
